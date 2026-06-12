@@ -3,10 +3,27 @@ window.addEventListener('DOMContentLoaded', () => {
     const enterOverlay = document.getElementById('enter-overlay');
     const content = document.getElementById('content');
     const audio = document.getElementById('bg-music');
+    const bgVideo = document.querySelector('.video-bg video');
 
     const timerBg = document.querySelector('.container .timer .bg');
     const timeDisplay = document.querySelector('.container .time');
     const playBtn = document.getElementById('play-btn');
+    const albumArt = document.getElementById('album-art');
+    const trackTitle = document.getElementById('track-title');
+
+    const tracks = [
+        {
+            src: 'audio/og%20pila%20-%20bluetooth.mp3',
+            art: 'images/monkey.jpg',
+            title: 'op pila - bluetooth'
+        },
+        {
+            src: 'audio/Internetowe%20Wybryki.mp3',
+            art: 'images/Int_Wyb.png',
+            title: 'Internetowe Wybryki'
+        }
+    ];
+    let currentTrack = 0;
 
     // ===== LANYARD DISCORD PROFILE =====
     const DISCORD_USER_ID = '1397881557234089984';
@@ -181,6 +198,25 @@ window.addEventListener('DOMContentLoaded', () => {
 
     // ===== MUSIC PLAYER =====
 
+    const loadTrack = (index, autoplay = false) => {
+        currentTrack = index;
+        const track = tracks[index];
+        const wasPlaying = !audio.paused;
+
+        audio.src = track.src;
+        albumArt.src = track.art;
+        albumArt.style.objectFit = track.art.endsWith('.png') ? 'contain' : 'cover';
+        trackTitle.textContent = track.title;
+        timerBg.style.setProperty('--progress', '0%');
+        timeDisplay.textContent = '00:00';
+
+        if (autoplay || wasPlaying) {
+            audio.play().catch(err => console.log('Play failed:', err));
+            playBtn.classList.remove('fa-play');
+            playBtn.classList.add('fa-pause');
+        }
+    };
+
     // Format time in mm:ss
     const formatTime = (seconds) => {
         const mins = Math.floor(seconds / 60);
@@ -227,11 +263,12 @@ window.addEventListener('DOMContentLoaded', () => {
         audio.currentTime = Math.max(0, audio.currentTime - 10);
     });
 
-    // Forward 10 seconds
+    // Skip to next track
     const forwardBtn = document.getElementById('forward-btn');
     forwardBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
+        const next = (currentTrack + 1) % tracks.length;
+        loadTrack(next, true);
     });
 
     // Restart from beginning
@@ -245,12 +282,14 @@ window.addEventListener('DOMContentLoaded', () => {
     // ===== SITE ENTRY =====
 
     const enterSite = () => {
+        bgVideo?.play().catch(() => {});
         audio.play().catch(err => console.log("Audio play failed:", err));
         playBtn.classList.remove('fa-play');
         playBtn.classList.add('fa-pause');
         enterOverlay.classList.add('hidden');
         content.classList.remove('blurry');
         enterOverlay.removeEventListener('click', enterSite);
+        enterOverlay.removeEventListener('touchend', enterSite);
     };
 
     // Simulate loading time
@@ -261,6 +300,10 @@ window.addEventListener('DOMContentLoaded', () => {
             content.classList.add('visible');
             enterOverlay.classList.remove('hidden');
             enterOverlay.addEventListener('click', enterSite);
+            enterOverlay.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                enterSite();
+            });
         }, 800);
     }, 3000);
 });
