@@ -5,11 +5,17 @@ window.addEventListener('DOMContentLoaded', () => {
     const audio = document.getElementById('bg-music');
     const bgVideo = document.querySelector('.video-bg video');
 
-    const timerBg = document.querySelector('.container .timer .bg');
-    const timeDisplay = document.querySelector('.container .time');
     const playBtn = document.getElementById('play-btn');
+    const playIcon = playBtn ? playBtn.querySelector('i') : null;
     const albumArt = document.getElementById('album-art');
+    const albumArtWrapper = document.getElementById('album-art-wrapper');
     const trackTitle = document.getElementById('track-title');
+    const trackCounter = document.getElementById('track-counter');
+    const timerProgress = document.getElementById('timer-progress');
+    const timerBar = document.getElementById('timer-bar');
+    const currentTimeDisplay = document.getElementById('current-time');
+    const totalDurationDisplay = document.getElementById('total-duration');
+    const playlistBtns = document.querySelectorAll('.playlist-btn');
 
     const tracks = [
         {
@@ -26,9 +32,10 @@ window.addEventListener('DOMContentLoaded', () => {
     let currentTrack = 0;
 
     // ===== LANYARD DISCORD PROFILE =====
-    const DISCORD_USER_ID = '1397881557234089984';
+    const DISCORD_USER_ID = '1521486240204062770';
 
     function formatMs(ms) {
+        if (!ms || isNaN(ms)) return '0:00';
         const secs = Math.floor(ms / 1000) % 60;
         const mins = Math.floor(ms / 60000);
         return `${mins}:${secs.toString().padStart(2, '0')}`;
@@ -37,79 +44,105 @@ window.addEventListener('DOMContentLoaded', () => {
     function updateDiscordProfile(data) {
         const avatar = document.getElementById('discord-avatar');
         const username = document.getElementById('discord-username');
-        const statusText = document.getElementById('discord-status');
+        const statusPill = document.getElementById('discord-status-pill');
         const statusDot = document.getElementById('status-dot');
         const activityDiv = document.getElementById('discord-activity');
 
-        // Avatar
+        if (!data) return;
+
+        // Avatar & Username
         if (data.discord_user) {
             const user = data.discord_user;
             const avatarHash = user.avatar;
-            if (avatarHash) {
+            if (avatarHash && avatar) {
                 avatar.src = `https://cdn.discordapp.com/avatars/${user.id}/${avatarHash}.${avatarHash.startsWith('a_') ? 'gif' : 'png'}?size=128`;
             }
-            username.textContent = user.display_name || user.global_name || user.username;
+            if (username) {
+                username.textContent = user.global_name || user.display_name || user.username || 'nesza';
+            }
         }
 
-        // Status dot
+        // Status
         const status = data.discord_status || 'offline';
-        statusDot.className = 'status-dot ' + status;
-        statusText.textContent = status === 'dnd' ? 'Do Not Disturb' : status;
+        if (statusDot) {
+            statusDot.className = 'status-dot ' + status;
+        }
+        if (statusPill) {
+            const statusNames = {
+                online: 'Online',
+                idle: 'Idle',
+                dnd: 'Do Not Disturb',
+                offline: 'Offline'
+            };
+            statusPill.className = 'status-pill ' + status;
+            statusPill.textContent = statusNames[status] || 'Offline';
+        }
 
         // Activity
+        if (!activityDiv) return;
         activityDiv.innerHTML = '';
 
-        // Spotify
+        // Listening to Spotify
         if (data.listening_to_spotify && data.spotify) {
             const sp = data.spotify;
             const elapsed = Date.now() - sp.timestamps.start;
             const total = sp.timestamps.end - sp.timestamps.start;
-            const progress = Math.min((elapsed / total) * 100, 100);
+            const progress = Math.min(Math.max((elapsed / total) * 100, 0), 100);
 
             activityDiv.innerHTML = `
-                <div class="activity-item">
-                    <img class="activity-img" src="${sp.album_art_url}" alt="Album">
-                    <div class="activity-details">
-                        <div class="activity-label">Listening to Spotify</div>
-                        <div class="activity-name">${sp.song}</div>
-                        <div class="activity-state">by ${sp.artist}</div>
+                <div class="activity-spotify">
+                    <div class="spotify-header">
+                        <img src="images/spotify.svg" class="spotify-icon-img" alt="Spotify">
+                        <span class="activity-label">Listening to Spotify</span>
+                        <div class="eq-bars">
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                        </div>
                     </div>
-                </div>
-                <div class="spotify-progress">
-                    <div class="spotify-bar-bg">
-                        <div class="spotify-bar-fill" style="width: ${progress}%"></div>
+                    <div class="activity-main">
+                        <img class="activity-img" src="${sp.album_art_url}" alt="Album Art">
+                        <div class="activity-details">
+                            <div class="activity-name">${sp.song}</div>
+                            <div class="activity-state">by ${sp.artist}</div>
+                        </div>
                     </div>
-                    <div class="spotify-times">
-                        <span>${formatMs(elapsed)}</span>
-                        <span>${formatMs(total)}</span>
+                    <div class="spotify-progress">
+                        <div class="spotify-bar-bg">
+                            <div class="spotify-bar-fill" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="spotify-times">
+                            <span>${formatMs(elapsed)}</span>
+                            <span>${formatMs(total)}</span>
+                        </div>
                     </div>
                 </div>
             `;
             return;
         }
 
-        // Other activities (games, etc.)
+        // Game or other activities
         if (data.activities && data.activities.length > 0) {
-            // Filter out custom status (type 4)
             const activity = data.activities.find(a => a.type !== 4);
             if (activity) {
-                let imgHtml = '';
+                let imgSrc = 'images/discord.svg';
                 if (activity.assets && activity.assets.large_image) {
-                    let imgSrc = activity.assets.large_image;
-                    if (imgSrc.startsWith('mp:external/')) {
-                        imgSrc = `https://media.discordapp.net/external/${imgSrc.slice(12)}`;
-                    } else if (!imgSrc.startsWith('http')) {
-                        imgSrc = `https://cdn.discordapp.com/app-assets/${activity.application_id}/${imgSrc}.png`;
+                    const rawImg = activity.assets.large_image;
+                    if (rawImg.startsWith('mp:external/')) {
+                        imgSrc = `https://media.discordapp.net/external/${rawImg.slice(12)}`;
+                    } else if (!rawImg.startsWith('http')) {
+                        imgSrc = `https://cdn.discordapp.com/app-assets/${activity.application_id}/${rawImg}.png`;
+                    } else {
+                        imgSrc = rawImg;
                     }
-                    imgHtml = `<img class="activity-img" src="${imgSrc}" alt="Activity">`;
                 }
 
                 const typeLabels = ['Playing', 'Streaming', 'Listening to', 'Watching', '', 'Competing in'];
                 const label = typeLabels[activity.type] || 'Playing';
 
                 activityDiv.innerHTML = `
-                    <div class="activity-item">
-                        ${imgHtml}
+                    <div class="activity-game">
+                        <img class="activity-img" src="${imgSrc}" alt="Activity" onerror="this.src='images/discord.svg'">
                         <div class="activity-details">
                             <div class="activity-label">${label}</div>
                             <div class="activity-name">${activity.name}</div>
@@ -122,16 +155,16 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Custom status or nothing
+        // Custom status or fallback
         const customStatus = data.activities ? data.activities.find(a => a.type === 4) : null;
         if (customStatus && customStatus.state) {
-            activityDiv.innerHTML = `<div class="no-activity">${customStatus.emoji ? customStatus.emoji.name + ' ' : ''}${customStatus.state}</div>`;
+            const emojiStr = customStatus.emoji ? customStatus.emoji.name + ' ' : '';
+            activityDiv.innerHTML = `<div class="custom-status"><span class="status-emoji">${emojiStr}</span><span class="status-text">${customStatus.state}</span></div>`;
         } else {
-            activityDiv.innerHTML = '<div class="no-activity">No current activity</div>';
+            activityDiv.innerHTML = '<div class="no-activity"><i class="fa fa-moon-o"></i> No current activity</div>';
         }
     }
 
-    // Fetch initial data
     function fetchLanyard() {
         fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`)
             .then(res => res.json())
@@ -143,60 +176,80 @@ window.addEventListener('DOMContentLoaded', () => {
             .catch(err => console.log('Lanyard fetch error:', err));
     }
 
-    // Connect via WebSocket for real-time updates
     function connectLanyardWS() {
-        const ws = new WebSocket('wss://api.lanyard.rest/socket');
+        try {
+            const ws = new WebSocket('wss://api.lanyard.rest/socket');
 
-        ws.onopen = () => {
-            // Subscribe to user
-            ws.send(JSON.stringify({
-                op: 2,
-                d: { subscribe_to_id: DISCORD_USER_ID }
-            }));
-        };
+            ws.onopen = () => {
+                ws.send(JSON.stringify({
+                    op: 2,
+                    d: { subscribe_to_id: DISCORD_USER_ID }
+                }));
+            };
 
-        ws.onmessage = (event) => {
-            const msg = JSON.parse(event.data);
-
-            if (msg.op === 1) {
-                // Hello - start heartbeat
-                setInterval(() => {
-                    ws.send(JSON.stringify({ op: 3 }));
-                }, msg.d.heartbeat_interval);
-            }
-
-            if (msg.op === 0) {
-                // Event - initial state or presence update
-                if (msg.t === 'INIT_STATE' || msg.t === 'PRESENCE_UPDATE') {
+            ws.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+                if (msg.op === 1) {
+                    setInterval(() => {
+                        if (ws.readyState === WebSocket.OPEN) {
+                            ws.send(JSON.stringify({ op: 3 }));
+                        }
+                    }, msg.d.heartbeat_interval);
+                }
+                if (msg.op === 0 && (msg.t === 'INIT_STATE' || msg.t === 'PRESENCE_UPDATE')) {
                     updateDiscordProfile(msg.d);
                 }
-            }
-        };
+            };
 
-        ws.onclose = () => {
-            // Reconnect after 5 seconds
-            setTimeout(connectLanyardWS, 5000);
-        };
+            ws.onclose = () => {
+                setTimeout(connectLanyardWS, 5000);
+            };
 
-        ws.onerror = () => {
-            ws.close();
-        };
+            ws.onerror = () => {
+                ws.close();
+            };
+        } catch (e) {
+            console.log('WS Connection error:', e);
+        }
     }
 
-    // Start Lanyard
     fetchLanyard();
     connectLanyardWS();
 
-    // Update Spotify progress bar every second
     setInterval(() => {
         const fill = document.querySelector('.spotify-bar-fill');
         if (fill) {
-            fetchLanyard(); // Refresh to get current progress
+            fetchLanyard();
         }
-    }, 15000);
+    }, 10000);
 
 
     // ===== MUSIC PLAYER =====
+
+    const formatTime = (seconds) => {
+        if (!seconds || isNaN(seconds)) return '00:00';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    };
+
+    const updatePlayStateStatus = (isPlaying) => {
+        if (isPlaying) {
+            if (playIcon) {
+                playIcon.className = 'fa fa-pause';
+            }
+            if (albumArtWrapper) {
+                albumArtWrapper.classList.add('playing');
+            }
+        } else {
+            if (playIcon) {
+                playIcon.className = 'fa fa-play';
+            }
+            if (albumArtWrapper) {
+                albumArtWrapper.classList.remove('playing');
+            }
+        }
+    };
 
     const loadTrack = (index, autoplay = false) => {
         currentTrack = index;
@@ -204,95 +257,165 @@ window.addEventListener('DOMContentLoaded', () => {
         const wasPlaying = !audio.paused;
 
         audio.src = track.src;
-        albumArt.src = track.art;
-        albumArt.style.objectFit = track.art.endsWith('.png') ? 'contain' : 'cover';
-        trackTitle.textContent = track.title;
-        timerBg.style.setProperty('--progress', '0%');
-        timeDisplay.textContent = '00:00';
+        if (albumArt) albumArt.src = track.art;
+        if (trackTitle) trackTitle.textContent = track.title;
+        if (trackCounter) trackCounter.textContent = `${index + 1} / ${tracks.length}`;
+        if (timerProgress) timerProgress.style.width = '0%';
+        if (currentTimeDisplay) currentTimeDisplay.textContent = '00:00';
+
+        playlistBtns.forEach((btn, idx) => {
+            btn.classList.toggle('active', idx === index);
+        });
 
         if (autoplay || wasPlaying) {
-            audio.play().catch(err => console.log('Play failed:', err));
-            playBtn.classList.remove('fa-play');
-            playBtn.classList.add('fa-pause');
+            audio.play().then(() => {
+                updatePlayStateStatus(true);
+            }).catch(err => console.log('Play failed:', err));
+        } else {
+            updatePlayStateStatus(false);
         }
     };
 
-    // Format time in mm:ss
-    const formatTime = (seconds) => {
-        const mins = Math.floor(seconds / 60);
-        const secs = Math.floor(seconds % 60);
-        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    };
+    audio.addEventListener('loadedmetadata', () => {
+        if (totalDurationDisplay && audio.duration) {
+            totalDurationDisplay.textContent = formatTime(audio.duration);
+        }
+    });
 
-    // Update timer and progress bar
     audio.addEventListener('timeupdate', () => {
         if (audio.duration) {
             const progress = (audio.currentTime / audio.duration) * 100;
-            timerBg.style.setProperty('--progress', `${progress}%`);
-            timeDisplay.textContent = formatTime(audio.currentTime);
+            if (timerProgress) timerProgress.style.width = `${progress}%`;
+            if (currentTimeDisplay) currentTimeDisplay.textContent = formatTime(audio.currentTime);
+            if (totalDurationDisplay) totalDurationDisplay.textContent = formatTime(audio.duration);
         }
     });
 
-    // Seek on click
-    document.querySelector('.container .timer').addEventListener('click', (e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const width = rect.width;
-        const percentage = x / width;
-        audio.currentTime = percentage * audio.duration;
-    });
-
-    // Play/Pause toggle
-    playBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (audio.paused) {
-            audio.play().catch(err => console.log("Play failed:", err));
-            playBtn.classList.remove('fa-play');
-            playBtn.classList.add('fa-pause');
-        } else {
-            audio.pause();
-            playBtn.classList.remove('fa-pause');
-            playBtn.classList.add('fa-play');
-        }
-    });
-
-    // Rewind 10 seconds
-    const rewindBtn = document.getElementById('rewind-btn');
-    rewindBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        audio.currentTime = Math.max(0, audio.currentTime - 10);
-    });
-
-    // Skip to next track
-    const forwardBtn = document.getElementById('forward-btn');
-    forwardBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
+    audio.addEventListener('ended', () => {
         const next = (currentTrack + 1) % tracks.length;
         loadTrack(next, true);
     });
 
-    // Restart from beginning
+    if (timerBar) {
+        timerBar.addEventListener('click', (e) => {
+            const rect = timerBar.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percentage = x / rect.width;
+            if (audio.duration) {
+                audio.currentTime = percentage * audio.duration;
+            }
+        });
+    }
+
+    if (playBtn) {
+        playBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (audio.paused) {
+                audio.play().then(() => updatePlayStateStatus(true)).catch(err => console.log("Play failed:", err));
+            } else {
+                audio.pause();
+                updatePlayStateStatus(false);
+            }
+        });
+    }
+
+    const rewindBtn = document.getElementById('rewind-btn');
+    if (rewindBtn) {
+        rewindBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            audio.currentTime = Math.max(0, audio.currentTime - 10);
+        });
+    }
+
+    const forwardBtn = document.getElementById('forward-btn');
+    if (forwardBtn) {
+        forwardBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10);
+        });
+    }
+
+    const nextTrackBtn = document.getElementById('next-track-btn');
+    if (nextTrackBtn) {
+        nextTrackBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const next = (currentTrack + 1) % tracks.length;
+            loadTrack(next, true);
+        });
+    }
+
     const restartBtn = document.getElementById('restart-btn');
-    restartBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        audio.currentTime = 0;
+    if (restartBtn) {
+        restartBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            audio.currentTime = 0;
+        });
+    }
+
+    playlistBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const index = parseInt(btn.dataset.index, 10);
+            if (!isNaN(index) && index !== currentTrack) {
+                loadTrack(index, true);
+            }
+        });
     });
 
 
-    // ===== SITE ENTRY =====
+    // ===== 3D CARD TILT EFFECT =====
+    const cards = document.querySelectorAll('.glass-card');
+    cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = (y - centerY) / 20;
+            const rotateY = (centerX - x) / 20;
 
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+    });
+
+
+    // ===== POLISH TIME WIDGET =====
+    function updatePolishTime() {
+        const timeEl = document.getElementById('polish-time');
+        if (!timeEl) return;
+        try {
+            const now = new Date();
+            const options = {
+                timeZone: 'Europe/Warsaw',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            timeEl.textContent = new Intl.DateTimeFormat('pl-PL', options).format(now);
+        } catch (e) {
+            const now = new Date();
+            timeEl.textContent = now.toTimeString().split(' ')[0];
+        }
+    }
+    updatePolishTime();
+    setInterval(updatePolishTime, 1000);
+
+
+    // ===== SITE ENTRY =====
     const enterSite = () => {
         bgVideo?.play().catch(() => {});
-        audio.play().catch(err => console.log("Audio play failed:", err));
-        playBtn.classList.remove('fa-play');
-        playBtn.classList.add('fa-pause');
+        audio.play().then(() => updatePlayStateStatus(true)).catch(err => console.log("Audio play failed:", err));
         enterOverlay.classList.add('hidden');
         content.classList.remove('blurry');
         enterOverlay.removeEventListener('click', enterSite);
         enterOverlay.removeEventListener('touchend', enterSite);
     };
 
-    // Simulate loading time
     setTimeout(() => {
         loaderContainer.classList.add('hidden');
         setTimeout(() => {
@@ -304,6 +427,6 @@ window.addEventListener('DOMContentLoaded', () => {
                 e.preventDefault();
                 enterSite();
             });
-        }, 800);
-    }, 3000);
+        }, 600);
+    }, 1800);
 });

@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>nesza stuff</title>
+    <title>nesza</title>
     <link rel="icon" type="image/png" href="images/scythe.png">
     <link rel="stylesheet" href="index.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;700&family=Roboto:wght@300;400;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@700;800&family=Unbounded:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <audio id="bg-music" loop>
         <source src="audio/og%20pila%20-%20bluetooth.mp3" type="audio/mpeg">
@@ -23,84 +23,140 @@
         <div class="video-bg-overlay"></div>
     </div>
 
+    <!-- Ambient Glowing Orbs -->
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <!-- Loading Screen -->
     <div id="loader-container" class="active">
-        <div class="loader"></div>
+        <div class="spinner-wrapper">
+            <div class="loader-ring"></div>
+            <div class="loader-core">
+                <img src="images/scythe.png" alt="nesza logo" class="loader-logo">
+            </div>
+        </div>
+        <div class="loader-text">loading experience...</div>
     </div>
 
+    <!-- Enter Overlay -->
     <div id="enter-overlay" class="hidden">
-        <div class="enter-text">Tap to continue</div>
+        <div class="enter-card">
+            <div class="enter-icon">
+                <i class="fa fa-play"></i>
+            </div>
+            <div class="enter-title">nesza</div>
+            <div class="enter-subtext">Click anywhere to enter</div>
+        </div>
     </div>
 
+    <!-- Main Content -->
     <div id="content" class="hidden blurry">
-        <!-- Top-left name -->
-        <h1 class="name">nesza</h1>
+        <div class="main-wrapper">
+            <!-- Header Section -->
+            <header class="profile-header-main">
+                <div class="brand-title">
+                    <img src="images/scythe.png" alt="Icon" class="brand-icon">
+                    <h1 class="name">nesza</h1>
+                </div>
+                <div class="time-widget" id="time-widget" title="Local Polish Time (Warsaw)">
+                    <i class="fa fa-clock-o time-icon"></i>
+                    <span id="polish-time" class="time-text">00:00:00</span>
+                    <span class="tz-badge">PL</span>
+                </div>
+            </header>
 
-        <div class="top-section">
-            <!-- Floating social cards -->
-            <div class="cards-area">
-                <!-- Live Discord Profile Card (clickable) -->
-                <a href="https://discord.com/users/nesza" target="_blank" class="card card-profile" id="discord-profile">
-                    <div class="profile-header">
-                        <div class="avatar-wrapper">
-                            <img id="discord-avatar" src="images/discord.png" alt="Avatar" class="profile-avatar">
+            <!-- Grid Layout Container -->
+            <div class="grid-container">
+                <!-- Discord Live Card -->
+                <a href="https://discord.com/users/1521486240204062770" target="_blank" class="glass-card card-discord-profile" id="discord-profile">
+                    <div class="card-badge"><img src="images/discord.svg" alt="Discord" class="badge-icon"> Discord Profile</div>
+                    <div class="discord-header">
+                        <div class="avatar-container">
+                            <img id="discord-avatar" src="images/discord.svg" alt="Avatar" class="profile-avatar">
                             <div id="status-dot" class="status-dot offline"></div>
                         </div>
-                        <div class="profile-info">
-                            <div class="profile-username" id="discord-username">Loading...</div>
-                            <div class="profile-status-text" id="discord-status">connecting...</div>
+                        <div class="profile-details">
+                            <div class="profile-username" id="discord-username">Connecting...</div>
+                            <div class="status-pill-container">
+                                <span class="status-pill offline" id="discord-status-pill">Offline</span>
+                            </div>
                         </div>
                     </div>
                     <div class="profile-activity" id="discord-activity">
+                        <div class="no-activity">Connecting to Discord...</div>
                     </div>
                 </a>
 
                 <!-- Telegram Card -->
-                <a href="https://t.me/nesza_lol" target="_blank" class="card card-telegram">
-                    <img src="images/telegram.png" alt="Telegram">
-                    <span>telegram</span>
+                <a href="https://t.me/hehimse" target="_blank" class="glass-card card-telegram">
+                    <div class="telegram-content">
+                        <div class="telegram-icon-wrapper">
+                            <img src="images/telegram.svg" alt="Telegram" class="social-img">
+                        </div>
+                        <div class="social-info">
+                            <span class="social-name">Telegram</span>
+                            <span class="social-handle">@hehimse</span>
+                        </div>
+                        <div class="card-arrow">
+                            <i class="fa fa-chevron-right"></i>
+                        </div>
+                    </div>
                 </a>
-            </div>
 
-            <div class="comeback-section">
-                <div class="hourglassBackground">
-                    <div class="hourglassContainer">
-                        <div class="hourglassCurves"></div>
-                        <div class="hourglassCapTop"></div>
-                        <div class="hourglassGlassTop"></div>
-                        <div class="hourglassSand"></div>
-                        <div class="hourglassSandStream"></div>
-                        <div class="hourglassCapBottom"></div>
-                        <div class="hourglassGlass"></div>
+                <!-- Music Player Card -->
+                <div class="glass-card music-player-card">
+                    <div class="player-header">
+                        <div class="player-tag"><i class="fa fa-music"></i> Audio Player</div>
+                        <div class="track-counter" id="track-counter">1 / 2</div>
+                    </div>
+                    <div class="player-body">
+                        <div class="album-art-wrapper" id="album-art-wrapper">
+                            <img id="album-art" src="images/monkey.jpg" alt="Album Art" class="album-art-img" />
+                            <div class="vinyl-center"></div>
+                        </div>
+                        <div class="track-meta">
+                            <div class="track-title" id="track-title">op pila - bluetooth</div>
+                            <div class="track-artist">Playlist</div>
+                        </div>
+                    </div>
+
+                    <!-- Track Playlist Selector -->
+                    <div class="playlist-selector">
+                        <button class="playlist-btn active" data-index="0">01. op pila - bluetooth</button>
+                        <button class="playlist-btn" data-index="1">02. Internetowe Wybryki</button>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-container">
+                        <div class="timer-bar" id="timer-bar">
+                            <div class="timer-progress" id="timer-progress"></div>
+                        </div>
+                        <div class="time-labels">
+                            <span id="current-time">00:00</span>
+                            <span id="total-duration">00:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="player-controls">
+                        <button class="ctrl-btn" id="restart-btn" title="Restart Track">
+                            <i class="fa fa-repeat"></i>
+                        </button>
+                        <button class="ctrl-btn" id="rewind-btn" title="Rewind 10s">
+                            <i class="fa fa-backward"></i>
+                        </button>
+                        <button class="ctrl-btn play-btn-main" id="play-btn" title="Play/Pause">
+                            <i class="fa fa-play"></i>
+                        </button>
+                        <button class="ctrl-btn" id="forward-btn" title="Forward 10s">
+                            <i class="fa fa-forward"></i>
+                        </button>
+                        <button class="ctrl-btn" id="next-track-btn" title="Next Track">
+                            <i class="fa fa-step-forward"></i>
+                        </button>
                     </div>
                 </div>
-                <p class="comeback-text">comeback?</p>
             </div>
-        </div>
-
-        <!-- Music Player -->
-        <div class="container">
-            <header>
-            </header>
-            <main>
-                <div class="album-art">
-                    <img id="album-art" src="images/monkey.jpg" alt="Album Art" />
-                </div>
-                <div class="player">
-                    <i class="fa fa-repeat" id="restart-btn"></i>
-                    <i class="fa fa-fast-backward" id="rewind-btn"></i>
-                    <i class="fa fa-play" id="play-btn"></i>
-                    <i class="fa fa-fast-forward" id="forward-btn"></i>
-                </div>
-            </main>
-            <footer>
-                <div class="title" id="track-title">op pila - bluetooth</div>
-                <div class="time-tracker">
-                    <div class="timer">
-                        <div class="bg"></div>
-                    </div>
-                    <div class="time">00:00</div>
-                </div>
-            </footer>
         </div>
     </div>
 
