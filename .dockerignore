@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+data
+.env*
+next-env.d.ts
+.git
+audio
+backround
+images
+_next
+*.mp4
+!public/*.mp4
