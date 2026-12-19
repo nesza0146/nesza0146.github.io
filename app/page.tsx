@@ -1,11 +1,9 @@
 "use client";
-import { useState, useEffect, useRef, type CSSProperties } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Check,
   Copy,
-  Volume2,
-  VolumeX,
   Sword,
   Snowflake,
   Gamepad2,
@@ -204,17 +202,11 @@ function Profile() {
 }
 export default function Page() {
   const [entered, enter] = useState(false),
-    [play, setPlay] = useState(false),
-    [volume, setVolume] = useState(0.24),
-    [muted, mute] = useState(true);
-  const video = useRef<HTMLVideoElement>(null),
-    music = useRef<HTMLAudioElement>(null);
+    [play, setPlay] = useState(false);
   const [reduce, setReduce] = useState(!p.animations);
   useEffect(() => {
     try {
       enter(sessionStorage.entered === "yes" || !p.entrance);
-      const v = Number(localStorage.volume);
-      if (v >= 0 && v <= 1) setVolume(v);
     } catch {
       enter(!p.entrance);
     }
@@ -227,15 +219,6 @@ export default function Page() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  function sound(m: boolean, v = volume) {
-    const audio = music.current || video.current;
-    if (!audio) return;
-    audio.volume = v;
-    audio.muted = m;
-    mute(m);
-    if (!m) audio.play().catch(() => mute(true));
-    else if (music.current) audio.pause();
-  }
   function start() {
     enter(true);
     try {
@@ -273,7 +256,7 @@ export default function Page() {
       }}
     >
       {play && (
-        <video autoPlay muted loop playsInline ref={video} poster={p.poster}>
+        <video autoPlay muted loop playsInline poster={p.poster}>
           <source media="(max-width: 720px)" src={p.mobileVideo || p.video} />
           <source src={p.video} />
         </video>
@@ -297,7 +280,6 @@ export default function Page() {
           ))}
         </div>
       )}
-      {p.music && <audio ref={music} preload="none" loop src={p.music} />}
       <AnimatePresence>
         {!entered && (
           <motion.button
@@ -318,33 +300,18 @@ export default function Page() {
         transition={{ duration: reduce ? 0 : 0.55 }}
       >
         <Profile />
-      </motion.article>
-      {entered && (p.music || p.videoAudio) && (
-        <div className="sound">
-          <button
-            aria-label={muted ? "Unmute" : "Mute"}
-            onClick={() => sound(!muted)}
-          >
-            {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-          </button>
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step=".01"
-            value={volume}
-            aria-label="Volume"
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              setVolume(v);
-              sound(v === 0, v);
-              try {
-                localStorage.volume = String(v);
-              } catch {}
-            }}
+        {entered && p.spotifyEmbed && (
+          <iframe
+            title="Spotify"
+            src={p.spotifyEmbed}
+            width="100%"
+            height="80"
+            style={{ display: "block", border: 0, borderRadius: 12, marginTop: 16 }}
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            allowFullScreen
           />
-        </div>
-      )}
+        )}
+      </motion.article>
     </main>
   );
 }
