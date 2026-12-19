@@ -37,3 +37,4 @@ POST /api/views requires the configured Origin and X-Profile header. An HttpOnly
 ## GitHub Pages
 
 For branch publishing select main and the repository root. Run `npm run publish-pages` after source changes and commit the regenerated files including .nojekyll. The expected static export warning concerns the disabled API. Pages has no Node process or SQLite storage, so this build hides the counter. Discord, Spotify and local music work directly in the browser. The full server build includes the counter automatically.
+
