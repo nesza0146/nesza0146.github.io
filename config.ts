@@ -22,7 +22,6 @@ export const profile = {
   video: "/winter.mp4",
   mobileVideo: "/small.mp4",
   poster: "/winter.jpg",
-  spotifyEmbed: "https://open.spotify.com/embed/track/433TKWV90Ja2WC6wniPdwr?theme=0",
   accent: "#bbdfff",
   darkness: 0.31,
   opacity: 0.69,
@@ -36,7 +35,7 @@ export const profile = {
   clock: true,
   meta: {
     title: "nesza",
-    description: "nesza · Discord, music and links",
+    description: "nesza · Discord and links",
     url: process.env.NEXT_PUBLIC_SITE_URL || "https://nesza0146.github.io",
     icon: "/icon.png",
   },

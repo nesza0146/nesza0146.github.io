@@ -133,7 +133,7 @@ function Profile() {
           </div>
         </div>
       </header>
-      {p.bio && <p>{p.bio}<br /><a href="/pc-check/" style={{ textDecoration: "underline" }}>/pc-check</a>{" · "}<a href="/minecraft-tool/" style={{ textDecoration: "underline" }}>/minecraft-tool</a></p>}
+      {p.bio && <p>{p.bio}<br /><a href="/pc-check/" style={{ textDecoration: "underline" }}>pc-check</a>{" · "}<a href="/minecraft-tool/" style={{ textDecoration: "underline" }}>minecraft-tool</a></p>}
       {custom && <p className="italic opacity-75">{custom}</p>}
       {acts?.map((a, i) => {
         const asset = a.assets?.large_image || a.assets?.small_image;
@@ -300,17 +300,6 @@ export default function Page() {
         transition={{ duration: reduce ? 0 : 0.55 }}
       >
         <Profile />
-        {entered && p.spotifyEmbed && (
-          <iframe
-            title="Spotify"
-            src={p.spotifyEmbed}
-            width="100%"
-            height="80"
-            style={{ display: "block", border: 0, borderRadius: 12, marginTop: 16 }}
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            allowFullScreen
-          />
-        )}
       </motion.article>
     </main>
   );

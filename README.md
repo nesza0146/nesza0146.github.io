@@ -15,7 +15,7 @@ Open http://localhost:3000. For a production check run `npm run build && npm sta
 
 ## Personalize
 
-Edit config.ts and rebuild. Empty displayName and username use Discord. Empty social URLs hide those links. Use HTTPS links. Badge icons are sword, snow and star. Set spotifyEmbed to a Spotify embed URL or leave it empty to hide the player. The provided clip is silent. The mobile and desktop copies are H.264 with fast start. The poster is a frame from the upload.
+Edit config.ts and rebuild. Empty displayName and username use Discord. Empty social URLs hide those links. Use HTTPS links. Badge icons are sword, snow and star. The provided clip is silent. The mobile and desktop copies are H.264 with fast start. The poster is a frame from the upload.
 
 The configured Discord account must be tracked by Lanyard. The client makes a REST request, subscribes over WebSocket and reconciles every minute. When data is unavailable the site uses its own title and favicon. No simulated activity ships with the profile.
 
