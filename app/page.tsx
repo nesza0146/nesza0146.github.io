@@ -135,7 +135,7 @@ function Profile() {
           </div>
         </div>
       </header>
-      {p.bio && <p>{p.bio}</p>}
+      {p.bio && <p>{p.bio}<br /><a href="/pc-check/" style={{ textDecoration: "underline" }}>/pc-check</a>{" · "}<a href="/minecraft-tool/" style={{ textDecoration: "underline" }}>/minecraft-tool</a></p>}
       {custom && <p className="italic opacity-75">{custom}</p>}
       {acts?.map((a, i) => {
         const asset = a.assets?.large_image || a.assets?.small_image;

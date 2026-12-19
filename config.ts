@@ -3,7 +3,7 @@ export const profile = {
   discordId,
   displayName: "",
   username: "",
-  bio: "somewhere between blocks and beats.",
+  bio: "check my other project's",
   socials: {
     Discord: "https://discord.com/users/" + discordId,
     GitHub: "https://github.com/nesza0146",
