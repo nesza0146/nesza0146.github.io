@@ -7,6 +7,7 @@
     "start": "next start -H 127.0.0.1",
     "dev": "next dev",
     "pages": "NEXT_PUBLIC_STATIC=1 npm run build",
+    "postpages": "mkdir -p out/audio && cp audio/*.mp3 out/audio/",
     "publish-pages": "npm run pages && node publish.mjs"
   },
   "keywords": [],

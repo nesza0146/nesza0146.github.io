@@ -1,7 +1,8 @@
 "use client";
-import { useState, useEffect, type CSSProperties } from "react";
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  Play, Pause, SkipForward, SkipBack,
   Check,
   Copy,
   Sword,
@@ -200,7 +201,37 @@ function Profile() {
     </>
   );
 }
+const songs = [
+  "CHIMEK - TOP OF THE TOP.mp3",
+  "Internetowe Wybryki.mp3",
+  "og pila - bluetooth.mp3",
+];
+
 export default function Page() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [track, setTrack] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const volume = useRef(0.45);
+
+  const playSong = useCallback((index: number) => {
+    const player = audio.current;
+    if (!player) return;
+    const url = "/audio/" + encodeURIComponent(songs[index]);
+    if (player.getAttribute("src") !== url || player.error) player.src = url;
+    player.volume = volume.current;
+    setTrack(index);
+    setFailed(false);
+    player.play().catch((error) => {
+      if (error.name !== "AbortError" && player.getAttribute("src") === url)
+        setFailed(true);
+    });
+  }, []);
+
+  function skip(direction: number) {
+    playSong((track + direction + songs.length) % songs.length);
+  }
+
   const [entered, enter] = useState(false),
     [play, setPlay] = useState(false);
   const [reduce, setReduce] = useState(!p.animations);
@@ -219,22 +250,23 @@ export default function Page() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  function start() {
+  const start = useCallback(() => {
+    playSong(0);
     enter(true);
     try {
       sessionStorage.entered = "yes";
     } catch {}
-  }
+  }, [playSong]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (!entered && ["Enter", " "].includes(e.key)) {
+      if (!entered && !e.repeat && ["Enter", " "].includes(e.key)) {
         e.preventDefault();
         start();
       }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [entered]);
+  }, [entered, start]);
   return (
     <main
       className={reduce ? "still" : ""}
@@ -301,6 +333,41 @@ export default function Page() {
       >
         <Profile />
       </motion.article>
+      <audio
+        ref={audio}
+        onPlaying={() => { setPlaying(true); setFailed(false); }}
+        onPause={() => setPlaying(false)}
+        onEnded={() => skip(1)}
+        onError={() => { setPlaying(false); setFailed(true); }}
+      />
+      {entered && (
+        <div className="sound z-10 max-w-[calc(100vw-36px)]" role="group" aria-label="Music">
+          <button aria-label="Previous track" onClick={() => skip(-1)}>
+            <SkipBack size={16} />
+          </button>
+          <button
+            aria-label={playing ? "Pause" : "Play"}
+            onClick={() => playing ? audio.current?.pause() : playSong(track)}
+          >
+            {playing ? <Pause size={18} /> : <Play size={18} />}
+          </button>
+          <button aria-label="Next track" onClick={() => skip(1)}>
+            <SkipForward size={16} />
+          </button>
+          <span className="truncate text-xs" aria-live="polite" title={songs[track]}>
+            {failed ? "Press play to retry" : songs[track].slice(0, -4)}
+          </span>
+          <input
+            aria-label="Volume"
+            type="range" min="0" max="1" step="0.01"
+            defaultValue={0.45}
+            onChange={(e) => {
+              volume.current = e.currentTarget.valueAsNumber;
+              if (audio.current) audio.current.volume = volume.current;
+            }}
+          />
+        </div>
+      )}
     </main>
   );
 }
