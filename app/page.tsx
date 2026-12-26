@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -274,7 +275,6 @@ export default function Page() {
           "--glass": p.opacity,
           "--blur": p.blur + "px",
           "--radius": p.radius + "px",
-          backgroundImage: `url(${reduce ? p.poster : p.background})`,
         } as CSSProperties
       }
       onPointerMove={(e) => {
@@ -285,6 +285,12 @@ export default function Page() {
           );
       }}
     >
+      <div className="fixed inset-0 overflow-hidden" aria-hidden="true">
+        <div
+          className="profile-background"
+          style={{ backgroundImage: `url(${reduce ? p.poster : p.background})` }}
+        />
+      </div>
       <div
         className="fixed inset-0"
         style={{ background: "rgba(4,11,21," + p.darkness + ")" }}
@@ -317,6 +323,17 @@ export default function Page() {
           </motion.button>
         )}
       </AnimatePresence>
+      {entered && (
+        <a className="vorthub" href="https://vorthub.pl/">
+          <Image
+            src={reduce ? "/vorthub.png" : "/vorthub.gif"}
+            alt="VortHub"
+            width={220}
+            height={236}
+            unoptimized
+          />
+        </a>
+      )}
       <motion.article
         inert={!entered}
         initial={false}

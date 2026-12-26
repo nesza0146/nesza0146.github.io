@@ -14,9 +14,17 @@ main {
   display: grid;
   place-items: center;
   padding: 64px 16px;
+}
+.profile-background {
+  height: 100%;
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
+  animation: zoom-background 12s ease-in-out infinite alternate;
+}
+@keyframes zoom-background {
+  to {
+    transform: scale(1.09);
+  }
 }
 .snow,
 .cursor,
@@ -236,6 +244,30 @@ input {
 @keyframes fall {
   to {
     transform: translate3d(35px, 105vh, 0);
+  }
+}
+.vorthub {
+  position: fixed;
+  top: 26svh;
+  right: 13vw;
+  transform: translate(50%, -50%);
+  width: min(18vw, 220px, 30svh);
+}
+.vorthub img {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 900px) {
+  main:has(.vorthub) {
+    position: relative;
+    padding-top: 104px;
+  }
+  .vorthub {
+    position: absolute;
+    top: 6px;
+    right: 16px;
+    transform: none;
+    width: 84px;
   }
 }
 .still * {
