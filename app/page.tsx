@@ -288,7 +288,7 @@ export default function Page() {
       <div className="fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
           className="profile-background"
-          style={{ backgroundImage: `url(${reduce ? p.poster : p.background})` }}
+          style={{ backgroundImage: `url(${p.animations ? p.background : p.poster})` }}
         />
       </div>
       <div
@@ -326,7 +326,7 @@ export default function Page() {
       {entered && (
         <a className="vorthub" href="https://vorthub.pl/">
           <Image
-            src={reduce ? "/vorthub.png" : "/vorthub.gif"}
+            src={p.animations ? "/vorthub.gif" : "/vorthub.png"}
             alt="VortHub"
             width={220}
             height={236}
