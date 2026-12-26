@@ -232,8 +232,7 @@ export default function Page() {
     playSong((track + direction + songs.length) % songs.length);
   }
 
-  const [entered, enter] = useState(false),
-    [play, setPlay] = useState(false);
+  const [entered, enter] = useState(false);
   const [reduce, setReduce] = useState(!p.animations);
   useEffect(() => {
     try {
@@ -243,7 +242,6 @@ export default function Page() {
     }
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     function update() {
-      setPlay(!media.matches);
       setReduce(media.matches || !p.animations);
     }
     update();
@@ -276,7 +274,7 @@ export default function Page() {
           "--glass": p.opacity,
           "--blur": p.blur + "px",
           "--radius": p.radius + "px",
-          backgroundImage: "url(" + p.poster + ")",
+          backgroundImage: `url(${reduce ? p.poster : p.background})`,
         } as CSSProperties
       }
       onPointerMove={(e) => {
@@ -287,12 +285,6 @@ export default function Page() {
           );
       }}
     >
-      {play && (
-        <video autoPlay muted loop playsInline poster={p.poster}>
-          <source media="(max-width: 720px)" src={p.mobileVideo || p.video} />
-          <source src={p.video} />
-        </video>
-      )}
       <div
         className="fixed inset-0"
         style={{ background: "rgba(4,11,21," + p.darkness + ")" }}
